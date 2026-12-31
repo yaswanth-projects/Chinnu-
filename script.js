@@ -358,13 +358,7 @@ function getResponse(input) {
     return "Opening Google, Sir.";
   }
 
-  if (text.includes("help")) {
-    return "Certainly, Sir. Ask me my name, the time, today's date, or ask me to open Google or YouTube.";
-  }
-
-  return "I heard you, Sir. My current version uses demo responses. A real AI service needs to be connected before I can answer general questions intelligently.";
-}
-
+  
 function processMessage(message) {
   if (!message || !message.trim()) return;
 
