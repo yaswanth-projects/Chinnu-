@@ -1,19 +1,24 @@
 
-// ======================================
+// ================================================
 // CHINNU AI - CENTRAL VOICE CORE
-// Personal assistant | Calls user Sir
-// ======================================
+// Personal AI Assistant | Calls user Sir
+// Gemini AI + Voice Recognition + Speech Output
+// ================================================
 
-
+// YOUR CLOUDFLARE WORKER URL
 const CHINNU_API_URL =
-  "chinnu-api-key.yaswanthreddy2277-4e6.workers.dev"
+  "https://chinnu-api-key.yaswanthreddy2277-4e6.workers.dev";
 
-const conversation = [];
+// AI SETTINGS
 const MAX_MESSAGES = 12;
+const MAX_INPUT_LENGTH = 4000;
+
+let conversation = [];
 let isBusy = false;
+let isListening = false;
+let recognition = null;
 
-
-
+// HTML ELEMENTS
 const assistant = document.querySelector(".assistant");
 const coreButton = document.getElementById("coreButton");
 const statusText = document.getElementById("status");
@@ -24,45 +29,88 @@ const textInput = document.getElementById("textInput");
 const sendButton = document.getElementById("sendButton");
 const stopButton = document.getElementById("stopButton");
 
-document.getElementById("year").textContent =
-  new Date().getFullYear();
-
-const SpeechRecognition =
-  window.SpeechRecognition || window.webkitSpeechRecognition;
-
-let recognition = null;
-let isListening = false;
-
-function setMode(mode, message) {
-  assistant.classList.remove("listening", "thinking", "speaking");
-
-  if (mode) assistant.classList.add(mode);
-  if (message) statusText.textContent = message;
+// CHECK WEBSITE ELEMENTS
+if (
+  !assistant ||
+  !coreButton ||
+  !statusText ||
+  !reply ||
+  !heard ||
+  !hint ||
+  !textInput ||
+  !sendButton ||
+  !stopButton
+) {
+  console.error("CHINNU: Required HTML elements are missing.");
+  throw new Error("CHINNU HTML elements not found.");
 }
+
+// YEAR
+const yearElement = document.getElementById("year");
+
+if (yearElement) {
+  yearElement.textContent = new Date().getFullYear();
+}
+
+// SPEECH RECOGNITION SUPPORT
+const SpeechRecognition =
+  window.SpeechRecognition ||
+  window.webkitSpeechRecognition;
+
+// ================================================
+// CENTRAL CORE STATUS
+// ================================================
+
+function setMode(mode = "", message = "") {
+  assistant.classList.remove(
+    "listening",
+    "thinking",
+    "speaking"
+  );
+
+  if (mode) {
+    assistant.classList.add(mode);
+  }
+
+  if (message) {
+    statusText.textContent = message;
+  }
+}
+
+// ================================================
+// CHINNU VOICE ENGINE
+// ================================================
 
 function speak(message) {
   if (!("speechSynthesis" in window)) {
+    hint.textContent =
+      "Speech output is not supported in this browser.";
+
     setMode("", "CHINNU IS READY");
-    hint.textContent = "Speech output is not supported in this browser.";
     return;
   }
 
   window.speechSynthesis.cancel();
 
-  const utterance = new SpeechSynthesisUtterance(message);
+  const utterance =
+    new SpeechSynthesisUtterance(message);
+
   utterance.lang = "en-IN";
   utterance.rate = 0.88;
   utterance.pitch = 0.75;
   utterance.volume = 1;
 
-  const voices = window.speechSynthesis.getVoices();
+  const voices =
+    window.speechSynthesis.getVoices();
 
   const selectedVoice =
     voices.find(v => /en-IN/i.test(v.lang)) ||
     voices.find(v => /en-GB/i.test(v.lang)) ||
     voices.find(v => /en-US/i.test(v.lang));
 
-  if (selectedVoice) utterance.voice = selectedVoice;
+  if (selectedVoice) {
+    utterance.voice = selectedVoice;
+  }
 
   utterance.onstart = () => {
     setMode("speaking", "CHINNU IS SPEAKING");
@@ -72,14 +120,19 @@ function speak(message) {
     setMode("", "READY FOR YOUR COMMAND, SIR");
   };
 
-  utterance.onerror = () => {
+  utterance.onerror = (event) => {
+    console.error("Voice error:", event.error);
     setMode("", "CHINNU IS READY");
   };
 
   window.speechSynthesis.speak(utterance);
 }
-async function getResponse(input) {
 
+// ================================================
+// GEMINI AI CONNECTION
+// ================================================
+
+async function getResponse(input) {
   const messages = [
     ...conversation,
     {
@@ -88,48 +141,86 @@ async function getResponse(input) {
     }
   ].slice(-MAX_MESSAGES);
 
-  const response = await fetch(CHINNU_API_URL, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      messages: messages
-    })
-  });
+  const controller = new AbortController();
 
-  const data = await response.json();
+  const timeout = setTimeout(() => {
+    controller.abort();
+  }, 30000);
 
-  if (!response.ok) {
-    throw new Error(
-      data.error || "AI connection failed."
+  try {
+    const response = await fetch(CHINNU_API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        messages: messages
+      }),
+      signal: controller.signal
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data.error || "Gemini connection failed."
+      );
+    }
+
+    if (
+      typeof data.reply !== "string" ||
+      !data.reply.trim()
+    ) {
+      throw new Error("Gemini returned no response.");
+    }
+
+    // SAVE CONVERSATION MEMORY
+    conversation.push(
+      {
+        role: "user",
+        text: input
+      },
+      {
+        role: "model",
+        text: data.reply
+      }
     );
+
+    while (conversation.length > MAX_MESSAGES) {
+      conversation.shift();
+    }
+
+    return data.reply.trim();
+
+  } finally {
+    clearTimeout(timeout);
   }
-
-  if (!data.reply) {
-    throw new Error("No response received from Gemini.");
-  }
-
-  conversation.push(
-    { role: "user", text: input },
-    { role: "model", text: data.reply }
-  );
-
-  while (conversation.length > MAX_MESSAGES) {
-    conversation.shift();
-  }
-
-  return data.reply;
 }
 
-async function processMessage(message) {
+// ================================================
+// MESSAGE PROCESSING
+// ================================================
 
-  if (!message || !message.trim() || isBusy) return;
+async function processMessage(message) {
+  if (
+    !message ||
+    !message.trim() ||
+    isBusy
+  ) {
+    return;
+  }
 
   const cleanMessage = message.trim();
 
+  if (cleanMessage.length > MAX_INPUT_LENGTH) {
+    reply.textContent =
+      "Please keep your message below 4000 characters, Sir.";
+    return;
+  }
+
   heard.textContent = "YOU: " + cleanMessage;
   reply.textContent = "Thinking, Sir...";
+  hint.textContent = "Processing your command...";
 
   setMode("thinking", "CHINNU IS THINKING");
 
@@ -137,34 +228,72 @@ async function processMessage(message) {
   sendButton.disabled = true;
 
   try {
-
     const response = await getResponse(cleanMessage);
 
     reply.textContent = response;
+    hint.textContent = "Response received successfully.";
 
     speak(response);
 
   } catch (error) {
+    console.error("CHINNU AI ERROR:", error);
 
-    console.error(error);
+    let errorMessage =
+      "Sorry, Sir. I cannot connect to my AI brain right now.";
 
-    const errorMessage =
-      error.message || "AI connection problem, Sir.";
+    if (error.name === "AbortError") {
+      errorMessage =
+        "The AI request timed out, Sir. Please try again.";
+    } else if (error.message) {
+      errorMessage = error.message;
+    }
 
     reply.textContent = errorMessage;
+    hint.textContent = "AI connection problem.";
 
     speak(errorMessage);
 
   } finally {
-
     isBusy = false;
     sendButton.disabled = false;
-
   }
 }
-// Set up speech recognition
+
+// ================================================
+// MICROPHONE ENGINE
+// ================================================
+
+function startListening() {
+  if (!recognition) {
+    hint.textContent =
+      "Voice recognition is unavailable. Please use text chat.";
+    return;
+  }
+
+  if (isListening || isBusy) {
+    return;
+  }
+
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+  }
+
+  try {
+    recognition.start();
+  } catch (error) {
+    console.error("Microphone error:", error);
+    hint.textContent =
+      "Could not start microphone. Try again, Sir.";
+  }
+}
+
+// ================================================
+// SPEECH RECOGNITION SETUP
+// ================================================
+
 if (SpeechRecognition) {
   recognition = new SpeechRecognition();
+
   recognition.lang = "en-IN";
   recognition.continuous = false;
   recognition.interimResults = false;
@@ -172,49 +301,88 @@ if (SpeechRecognition) {
 
   recognition.onstart = () => {
     isListening = true;
-    setMode("listening", "LISTENING TO SIR...");
-    hint.textContent = "I am listening. Speak now, Sir.";
+
+    setMode(
+      "listening",
+      "LISTENING TO SIR..."
+    );
+
+    hint.textContent =
+      "I am listening. Speak now, Sir.";
   };
 
   recognition.onresult = (event) => {
-    const transcript = event.results[0][0].transcript;
+    const transcript =
+      event.results[0][0].transcript;
+
     processMessage(transcript);
   };
 
   recognition.onerror = (event) => {
+    isListening = false;
+
+    console.error(
+      "Recognition error:",
+      event.error
+    );
+
     hint.textContent =
       "Microphone issue: " + event.error +
-      ". Check browser microphone permission.";
+      ". Check microphone permission.";
   };
 
   recognition.onend = () => {
     isListening = false;
 
-    if (assistant.classList.contains("listening")) {
-      setMode("", "READY FOR YOUR COMMAND, SIR");
+    if (
+      assistant.classList.contains("listening")
+    ) {
+      setMode(
+        "",
+        "READY FOR YOUR COMMAND, SIR"
+      );
     }
   };
+
 } else {
   hint.textContent =
-    "This browser does not support speech recognition. Text chat is available.";
+    "Voice recognition is not supported in this browser. Text chat is available.";
 }
 
-// Tap the central C core to talk
-coreButton.addEventListener("click", startListening);
+// ================================================
+// CENTRAL CORE BUTTON
+// ================================================
 
-// Send typed commands
-sendButton.addEventListener("click", () => {
-  processMessage(textInput.value);
-  textInput.value = "";
+coreButton.addEventListener("click", () => {
+  startListening();
 });
 
+// ================================================
+// TEXT CHAT BUTTON
+// ================================================
+
+sendButton.addEventListener("click", () => {
+  const message = textInput.value.trim();
+
+  if (!message || isBusy) return;
+
+  textInput.value = "";
+
+  processMessage(message);
+});
+
+// ENTER KEY
 textInput.addEventListener("keydown", (event) => {
   if (event.key === "Enter") {
+    event.preventDefault();
     sendButton.click();
   }
 });
 
-// Stop listening and speaking
+// ================================================
+// STOP BUTTON
+// ================================================
+
 stopButton.addEventListener("click", () => {
   if (recognition && isListening) {
     recognition.stop();
@@ -225,12 +393,33 @@ stopButton.addEventListener("click", () => {
   }
 
   isListening = false;
-  setMode("", "READY FOR YOUR COMMAND, SIR");
-  hint.textContent = "Voice stopped, Sir.";
+
+  setMode(
+    "",
+    "READY FOR YOUR COMMAND, SIR"
+  );
+
+  hint.textContent =
+    "Voice stopped, Sir.";
 });
 
-// Initial greeting without automatic audio
-reply.textContent =
-  " Sir. I am CHINNU. Tap my central core to speak with me.";
+// ================================================
+// INITIAL GREETING
+// ================================================
 
-setMode("", "READY FOR YOUR COMMAND, SIR");
+reply.textContent =
+  "Greetings, Sir. I am CHINNU. Tap my central core to speak with me.";
+
+heard.textContent = "CHINNU SYSTEM INITIALIZED";
+
+hint.textContent =
+  "Your personal AI assistant is ready.";
+
+setMode(
+  "",
+  "READY FOR YOUR COMMAND, SIR"
+);
+
+// ================================================
+// CHINNU CENTRAL VOICE CORE ONLINE
+// ================================================
