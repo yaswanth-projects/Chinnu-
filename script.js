@@ -233,6 +233,6 @@ stopButton.addEventListener("click", () => {
 
 // Initial greeting without automatic audio
 reply.textContent =
-  "Greetings, Sir. I am CHINNU. Tap my central core to speak with me.";
+  " Sir. I am CHINNU. Tap my central core to speak with me.";
 
 setMode("", "READY FOR YOUR COMMAND, SIR");
