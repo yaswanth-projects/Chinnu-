@@ -14,9 +14,6 @@ let isBusy = false;
 
 
 
-
-
-
 const assistant = document.querySelector(".assistant");
 const coreButton = document.getElementById("coreButton");
 const statusText = document.getElementById("status");
@@ -81,100 +78,48 @@ function speak(message) {
 
   window.speechSynthesis.speak(utterance);
 }
+async function getResponse(input) {
 
-function getResponse(input) {
-  const text = input.toLowerCase().trim();
+  const messages = [
+    ...conversation,
+    {
+      role: "user",
+      text: input
+    }
+  ].slice(-MAX_MESSAGES);
 
-  if (/^(hi|hello|hey|good morning|good evening)\b/.test(text)) {
-    return "Sir. CHINNU systems are online. How may I assist you?";
+  const response = await fetch(CHINNU_API_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      messages: messages
+    })
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      data.error || "AI connection failed."
+    );
   }
 
-  if (text.includes("your name") || text.includes("who are you")) {
-    return "I am CHINNU, your personal digital assistant, Sir.";
+  if (!data.reply) {
+    throw new Error("No response received from Gemini.");
   }
 
-  if (text.includes("how are you")) {
-    return "All systems are operating smoothly, Sir. I am ready to assist you.";
+  conversation.push(
+    { role: "user", text: input },
+    { role: "model", text: data.reply }
+  );
+
+  while (conversation.length > MAX_MESSAGES) {
+    conversation.shift();
   }
 
-  if (text.includes("time")) {
-    return "The current time is " +
-      new Date().toLocaleTimeString("en-IN") + ", Sir.";
-  }
-
-  if (text.includes("date") || text.includes("today")) {
-    return "Today's date is " +
-      new Date().toLocaleDateString("en-IN", {
-        day: "numeric",
-        month: "long",
-        year: "numeric"
-      }) + ", Sir.";
-  }
-
-  if (text.includes("thank")) {
-    return "You're welcome, Sir. Always at your service.";
-  }
-
-  if (text.includes("who made you") || text.includes("creator")) {
-    return "I am the CHINNU assistant project, created for you, Sir.";
-  }
-
-  if (text.includes("open youtube")) {
-    window.open("https://www.youtube.com/", "_blank", "noopener");
-    return "Opening YouTube, Sir.";
-  }
-
-  if (text.includes("open google")) {
-    window.open("https://www.google.com/", "_blank", "noopener");
-    return "Opening Google, Sir.";
-  }
-
-  if (text.includes("help")) {
-    return "Certainly, Sir. Ask me my name, the time, today's date, or ask me to open Google or YouTube.";
-  }
-
-  return "I heard you, Sir. My current version uses demo responses. A real AI service needs to be connected before I can answer general questions intelligently.";
-}
-
-function processMessage(message) {
-  if (!message || !message.trim()) return;
-
-  const cleanMessage = message.trim();
-
-  heard.textContent = "YOU: " + cleanMessage;
-  setMode("thinking", "PROCESSING YOUR COMMAND");
-
-  const response = getResponse(cleanMessage);
-
-  reply.textContent = response;
-
-  setTimeout(() => {
-    speak(response);
-  }, 350);
-}
-
-function startListening() {
-  if (!recognition) {
-    hint.textContent =
-      "Voice recognition is unavailable in this browser. Please use the text box.";
-    return;
-  }
-
-  if (isListening) {
-    recognition.stop();
-    return;
-  }
-
-  if ("speechSynthesis" in window) {
-    window.speechSynthesis.cancel();
-  }
-
-  try {
-    recognition.start();
-  } catch (error) {
-    hint.textContent =
-      "Could not start microphone. Please try again.";
-  }
+  return data.reply;
 }
 
 // Set up speech recognition
