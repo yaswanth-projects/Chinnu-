@@ -1,28 +1,144 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#050b18">
-  <meta name="description" content="CHINNU — a personal AI assistant experience.">
-  <title>CHINNU | Personal AI Assistant</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <meta name="theme-color" content="#050914">
+  <meta name="description" content="CHINNU - Your personal AI assistant.">
+  <title>CHINNU AI | Your Personal Assistant</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="loader" id="loader" aria-label="Loading CHINNU">
-    <div class="loader-core"></div><p>INITIALIZING CHINNU</p>
+  <div id="loader">
+    <div class="loader-core"></div>
+    <h2>CHINNU</h2>
+    <p>INITIALIZING SYSTEM...</p>
   </div>
 
-  <header class="site-header">
-    <a class="brand" href="#home" aria-label="CHINNU home"><span class="brand-mark">C</span> CHINNU<span class="brand-dot">.</span></a>
-    <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">☰</button>
-    <nav id="navMenu">
-      <a href="#home">Home</a><a href="#about">About</a><a href="#features">Features</a><a href="#technology">Technology</a><a href="#contact">Contact</a>
+  <header class="navbar">
+    <a class="brand" href="#home">
+      <span class="brand-icon">C</span>
+      CHINNU<span class="brand-ai">AI</span>
+    </a>
+    <nav>
+      <a href="#home">Home</a>
+      <a href="#about">About</a>
+      <a href="#features">Features</a>
+      <a href="#voice">Voice Demo</a>
     </nav>
-    <a class="nav-cta" href="#voice">Try voice demo</a>
+    <a href="#voice" class="nav-button">Activate AI</a>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-content">
+        <div class="status"><span></span> SYSTEM ONLINE</div>
+        <p class="eyebrow">YOUR PERSONAL AI ASSISTANT</p>
+        <h1>Meet <span>CHINNU</span></h1>
+        <h2>Your world. Your intelligence. Your assistant.</h2>
+        <p class="hero-description">
+          A futuristic personal AI assistant designed to make your digital
+          world smarter, faster and more personal.
+        </p>
+        <div class="hero-buttons">
+          <a href="#voice" class="primary-button">Explore CHINNU ↗</a>
+          <a href="#about" class="secondary-button">Discover More</a>
+        </div>
+        <div class="hero-note">DESIGNED FOR THE FUTURE · POWERED BY INNOVATION</div>
+      </div>
+
+      <div class="core-area">
+        <div class="orbit orbit-one"></div>
+        <div class="orbit orbit-two"></div>
+        <div class="orbit orbit-three"></div>
+        <div class="core">
+          <div class="core-inner">C</div>
+        </div>
+        <div class="core-caption">CHINNU CORE</div>
+      </div>
+    </section>
+
+    <section class="about section" id="about">
+      <p class="eyebrow">INTRODUCING CHINNU</p>
+      <h2>More than an assistant.<br><span>Your digital companion.</span></h2>
+      <p class="section-description">
+        CHINNU is a personal AI assistant concept inspired by futuristic
+        technology. Its vision is to bring voice interaction, intelligent
+        assistance and a personalized digital experience together.
+      </p>
+    </section>
+
+    <section class="features section" id="features">
+      <p class="eyebrow">CAPABILITIES</p>
+      <h2>Built for a smarter future</h2>
+      <div class="feature-grid">
+        <article class="feature-card">
+          <div class="feature-icon">◉</div>
+          <h3>Voice Interaction</h3>
+          <p>Interact naturally using your microphone and spoken responses.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon">✦</div>
+          <h3>Personal Assistant</h3>
+          <p>A personalized assistant experience that addresses you as Sir.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon">⌘</div>
+          <h3>Smart Interface</h3>
+          <p>A clean futuristic interface designed for mobile and desktop.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon">◈</div>
+          <h3>Future Ready</h3>
+          <p>A foundation for future AI integrations and new capabilities.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="voice-section section" id="voice">
+      <p class="eyebrow">INTERACTIVE EXPERIENCE</p>
+      <h2>Talk to <span>CHINNU</span></h2>
+      <p class="section-description">
+        Try the voice demo. Press the microphone and speak.
+      </p>
+
+      <div class="assistant-panel">
+        <div class="mini-core">
+          <div class="mini-core-inner">C</div>
+        </div>
+        <div class="assistant-status" id="status">CHINNU IS READY</div>
+        <div class="conversation">
+          <p class="message bot-message" id="reply">
+            Hello Sir. I am CHINNU, your personal assistant. How may I help you?
+          </p>
+          <p class="message user-message" id="heard">Your message will appear here.</p>
+        </div>
+        <div class="voice-controls">
+          <button id="micButton" class="mic-button" type="button">🎙</button>
+          <button id="stopButton" class="stop-button" type="button">Stop Voice</button>
+        </div>
+        <p class="voice-hint" id="voiceHint">
+          Tap the microphone and allow microphone permission.
+        </p>
+        <div class="text-controls">
+          <input id="textInput" type="text" placeholder="Type a message to CHINNU...">
+          <button id="sendButton" type="button">Send</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <a class="brand" href="#home">CHINNU<span class="brand-ai">AI</span></a>
+    <p>Designed with a vision for the future.</p>
+    <p class="copyright">© <span id="year"></span> CHINNU AI. All rights reserved.</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
+
   </header>
 
   <main>
