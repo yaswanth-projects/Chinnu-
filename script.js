@@ -73,7 +73,7 @@ function getResponse(input) {
   const text = input.toLowerCase().trim();
 
   if (/^(hi|hello|hey|good morning|good evening)\b/.test(text)) {
-    return "Greetings, Sir. CHINNU systems are online. How may I assist you?";
+    return "Sir. CHINNU systems are online. How may I assist you?";
   }
 
   if (text.includes("your name") || text.includes("who are you")) {
