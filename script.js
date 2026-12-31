@@ -122,6 +122,46 @@ async function getResponse(input) {
   return data.reply;
 }
 
+async function processMessage(message) {
+
+  if (!message || !message.trim() || isBusy) return;
+
+  const cleanMessage = message.trim();
+
+  heard.textContent = "YOU: " + cleanMessage;
+  reply.textContent = "Thinking, Sir...";
+
+  setMode("thinking", "CHINNU IS THINKING");
+
+  isBusy = true;
+  sendButton.disabled = true;
+
+  try {
+
+    const response = await getResponse(cleanMessage);
+
+    reply.textContent = response;
+
+    speak(response);
+
+  } catch (error) {
+
+    console.error(error);
+
+    const errorMessage =
+      error.message || "AI connection problem, Sir.";
+
+    reply.textContent = errorMessage;
+
+    speak(errorMessage);
+
+  } finally {
+
+    isBusy = false;
+    sendButton.disabled = false;
+
+  }
+}
 // Set up speech recognition
 if (SpeechRecognition) {
   recognition = new SpeechRecognition();
