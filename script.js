@@ -69,20 +69,262 @@ function speak(message) {
   window.speechSynthesis.speak(utterance);
 }
 
+
+// ======================================
+// CHINNU AI - TELUGU CINEMA KNOWLEDGE BASE
+// ======================================
+
+const cinemaKnowledge = {
+
+  chiranjeevi: {
+    name: "Chiranjeevi",
+    title: "Megastar",
+    birth: "22 August 1955",
+    profession: "Actor, producer and philanthropist",
+    debut: "Pranam Khareedu, released in 1978",
+    awards: [
+      "Padma Bhushan - 2006",
+      "Indian Film Personality of the Year - 2022",
+      "Padma Vibhushan - 2024"
+    ],
+    famousMovies: [
+      "Khaidi",
+      "Pasivadi Pranam",
+      "Swayamkrushi",
+      "Rudraveena",
+      "Yamudiki Mogudu",
+      "Jagadeka Veerudu Athiloka Sundari",
+      "Gang Leader",
+      "Gharana Mogudu",
+      "Muta Mesthri",
+      "Indra",
+      "Tagore",
+      "Shankar Dada MBBS",
+      "Khaidi No. 150",
+      "Sye Raa Narasimha Reddy",
+      "Waltair Veerayya"
+    ],
+    family:
+      "His brothers include actor Pawan Kalyan and actor-producer Nagendra Babu. His son is actor Ram Charan.",
+    achievements:
+      "He is celebrated for his acting, dance, comedy and action performances. He established the Chiranjeevi Charitable Trust in 1998."
+  },
+
+  pawan: {
+    name: "Pawan Kalyan",
+    title: "Power Star",
+    birth: "2 September 1971",
+    profession: "Actor, filmmaker and politician",
+    debut: "Akkada Ammayi Ikkada Abbayi, released in 1996",
+    awards: [
+      "Filmfare Award South recognition for Gabbar Singh"
+    ],
+    famousMovies: [
+      "Akkada Ammayi Ikkada Abbayi",
+      "Tholi Prema",
+      "Thammudu",
+      "Badri",
+      "Kushi",
+      "Jalsa",
+      "Gabbar Singh",
+      "Attarintiki Daredi",
+      "Gopala Gopala",
+      "Katamarayudu",
+      "Vakeel Saab",
+      "Bheemla Nayak",
+      "Bro",
+      "Hari Hara Veera Mallu"
+    ],
+    family:
+      "He is the younger brother of Megastar Chiranjeevi and actor-producer Nagendra Babu.",
+    achievements:
+      "He is known for his martial arts background, screen presence, action performances and work in public life.",
+    politics:
+      "He founded the Jana Sena Party in 2014 and serves as Deputy Chief Minister of Andhra Pradesh."
+  },
+
+  industry: {
+    name: "Telugu Cinema",
+    otherName: "Tollywood",
+    headquarters: "Hyderabad, Telangana",
+    history:
+      "Telugu cinema began its sound-film era with Bhakta Prahlada in 1931.",
+    famousFilms: [
+      "Baahubali",
+      "RRR",
+      "Pushpa",
+      "Magadheera",
+      "Eega",
+      "Arundhati",
+      "Mahanati",
+      "Pokiri",
+      "Athadu",
+      "Mayabazar"
+    ],
+    famousDirectors: [
+      "S. S. Rajamouli",
+      "Trivikram Srinivas",
+      "Sukumar",
+      "Koratala Siva",
+      "Puri Jagannadh",
+      "Boyapati Srinu",
+      "Sandeep Reddy Vanga",
+      "V. V. Vinayak",
+      "K. Raghavendra Rao",
+      "K. Viswanath"
+    ],
+    famousActors: [
+      "N. T. Rama Rao",
+      "Akkineni Nageswara Rao",
+      "Chiranjeevi",
+      "Pawan Kalyan",
+      "Balakrishna",
+      "Nagarjuna",
+      "Venkatesh",
+      "Mahesh Babu",
+      "Prabhas",
+      "Allu Arjun",
+      "Jr NTR",
+      "Ram Charan",
+      "Nani",
+      "Vijay Deverakonda"
+    ],
+    famousActresses: [
+      "Savitri",
+      "Anushka Shetty",
+      "Samantha Ruth Prabhu",
+      "Rashmika Mandanna",
+      "Sai Pallavi",
+      "Kajal Aggarwal",
+      "Tamannaah Bhatia",
+      "Keerthy Suresh",
+      "Sreeleela"
+    ],
+    musicDirectors: [
+      "Ilaiyaraaja",
+      "M. M. Keeravani",
+      "Devi Sri Prasad",
+      "S. Thaman",
+      "Anirudh Ravichander",
+      "Mickey J. Meyer"
+    ]
+  }
+};
+
+
+// ======================================
+// CINEMA QUESTION ANSWER ENGINE
+// ======================================
+
 function getResponse(input) {
+
   const text = input.toLowerCase().trim();
 
-  if (/^(hi|hello|hey|good morning|good evening)\b/.test(text)) {
-    return "Greetings, Sir. CHINNU systems are online. How may I assist you?";
+  const has = (...words) =>
+    words.some(word => text.includes(word));
+
+  const list = items => items.join(", ");
+
+  // Chiranjeevi questions
+  if (has("chiranjeevi", "megastar")) {
+
+    const c = cinemaKnowledge.chiranjeevi;
+
+    if (has("movie", "film", "filmography", "cinema")) {
+      return `${c.name}, ${c.title}. Some famous films are: ${list(c.famousMovies)}.`;
+    }
+
+    if (has("award", "achievement")) {
+      return `${c.name} received ${list(c.awards)}. ${c.achievements}`;
+    }
+
+    if (has("family", "brother", "son", "relation")) {
+      return c.family;
+    }
+
+    if (has("debut", "first movie", "first film")) {
+      return `${c.name}'s acting career began in 1978. His first released film was Pranam Khareedu.`;
+    }
+
+    if (has("age", "born", "birthday", "birth")) {
+      return `${c.name} was born on ${c.birth}.`;
+    }
+
+    return `${c.name}, popularly known as ${c.title}, is a legendary Telugu actor. ${c.achievements} Some famous films include ${list(c.famousMovies)}.`;
   }
 
-  if (text.includes("your name") || text.includes("who are you")) {
-    return "I am CHINNU, your personal digital assistant, Sir.";
+  // Pawan Kalyan questions
+  if (has("pawan", "power star", "pawankalyan")) {
+
+    const p = cinemaKnowledge.pawan;
+
+    if (has("movie", "film", "filmography", "cinema")) {
+      return `Some famous Pawan Kalyan films are: ${list(p.famousMovies)}.`;
+    }
+
+    if (has("award", "achievement")) {
+      return `${p.achievements} ${list(p.awards)}.`;
+    }
+
+    if (has("family", "brother", "relation")) {
+      return p.family;
+    }
+
+    if (has("politic", "party", "janasena", "minister")) {
+      return p.politics;
+    }
+
+    if (has("debut", "first movie", "first film")) {
+      return `${p.name}'s first released film was ${p.debut}.`;
+    }
+
+    if (has("age", "born", "birthday", "birth")) {
+      return `${p.name} was born on ${p.birth}.`;
+    }
+
+    return `${p.name}, popularly known as ${p.title}, is a Telugu actor and public figure. ${p.achievements} ${p.politics}`;
   }
 
-  if (text.includes("how are you")) {
-    return "All systems are operating smoothly, Sir. I am ready to assist you.";
+  // Telugu film industry
+  if (has("tollywood", "telugu cinema", "film industry", "movie industry")) {
+
+    const t = cinemaKnowledge.industry;
+
+    if (has("director")) {
+      return `Famous Telugu film directors include ${list(t.famousDirectors)}.`;
+    }
+
+    if (has("actress", "heroine")) {
+      return `Popular Telugu actresses include ${list(t.famousActresses)}.`;
+    }
+
+    if (has("actor", "hero")) {
+      return `Famous Telugu actors include ${list(t.famousActors)}.`;
+    }
+
+    if (has("music", "composer", "music director")) {
+      return `Famous music directors include ${list(t.musicDirectors)}.`;
+    }
+
+    if (has("history", "started", "beginning")) {
+      return t.history;
+    }
+
+    if (has("movie", "film", "blockbuster")) {
+      return `Some famous Telugu films are ${list(t.famousFilms)}.`;
+    }
+
+    return `Tollywood is the Telugu film industry. Its major production hub is ${t.headquarters}. ${t.history}`;
   }
+
+  // Shared family question
+  if (has("relationship", "related", "real brothers")) {
+    return "Chiranjeevi and Pawan Kalyan are brothers. Nagendra Babu is also their brother.";
+  }
+
+  return "Sir, I do not have that cinema information in my current knowledge base. Connect an AI knowledge service to answer a wider range of cinema questions.";
+}
+
 
   if (text.includes("time")) {
     return "The current time is " +
