@@ -4,6 +4,19 @@
 // Personal assistant | Calls user Sir
 // ======================================
 
+
+const CHINNU_API_URL =
+  "chinnu-api-key.yaswanthreddy2277-4e6.workers.dev"
+
+const conversation = [];
+const MAX_MESSAGES = 12;
+let isBusy = false;
+
+
+
+
+
+
 const assistant = document.querySelector(".assistant");
 const coreButton = document.getElementById("coreButton");
 const statusText = document.getElementById("status");
