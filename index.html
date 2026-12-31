@@ -3,178 +3,104 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#050914">
-  <title>CHINNU AI | Personal Assistant</title>
-  <link rel="stylesheet" href="style.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#030914">
+  <title>CHINNU AI — Your Personal Assistant</title>
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
-
-  <div id="loader">
-    <div class="loader-core"></div>
-    <h2>CHINNU</h2>
-    <p>INITIALIZING SYSTEM...</p>
-  </div>
-
   <header class="navbar">
-    <a class="brand" href="#home">
-      <span class="brand-icon">C</span>
-      CHINNU <span class="brand-ai">AI</span>
-    </a>
-
+    <a class="brand" href="#home"><span class="brand-icon">C</span> CHINNU<span>AI</span></a>
     <nav>
       <a href="#home">Home</a>
       <a href="#about">About</a>
       <a href="#features">Features</a>
-      <a href="#voice">Assistant</a>
     </nav>
-
-    <a href="#voice" class="nav-button">Activate AI</a>
+    <span class="online"><i></i> SYSTEM ONLINE</span>
   </header>
 
   <main>
     <section class="hero" id="home">
       <div class="hero-content">
-        <div class="status">
-          <span></span> SYSTEM ONLINE
-        </div>
-
         <p class="eyebrow">YOUR PERSONAL AI ASSISTANT</p>
-        <h1>Meet <span>CHINNU</span></h1>
-        <h2>Your world. Your intelligence. Your assistant.</h2>
-
-        <p class="hero-description">
-          A futuristic personal AI assistant designed to make your
-          digital world smarter, faster and more personal.
+        <h1>HELLO, <span>SIR.</span></h1>
+        <h2>I am CHINNU.</h2>
+        <p class="description">
+          Your personal digital companion. Speak to me and let us make
+          technology feel more personal.
         </p>
-
-        <div class="hero-buttons">
-          <a href="#voice" class="primary-button">Talk to CHINNU</a>
-          <a href="#about" class="secondary-button">Discover More</a>
-        </div>
-
-        <p class="hero-note">
-          DESIGNED FOR THE FUTURE · POWERED BY INNOVATION
-        </p>
+        <p class="instruction">TAP THE CORE TO START TALKING</p>
       </div>
 
-      <div class="core-area">
-        <div class="orbit orbit-one"></div>
-        <div class="orbit orbit-two"></div>
-        <div class="orbit orbit-three"></div>
-        <div class="core">
-          <div class="core-inner">C</div>
-        </div>
-        <div class="core-caption">CHINNU CORE</div>
-      </div>
-    </section>
+      <div class="assistant">
+        <button id="coreButton" class="core-button" type="button"
+          aria-label="Tap to talk to CHINNU">
+          <span class="orbit orbit-a"></span>
+          <span class="orbit orbit-b"></span>
+          <span class="orbit orbit-c"></span>
+          <span class="core-glow"></span>
+          <span class="core-letter">C</span>
+          <span class="core-ring"></span>
+        </button>
 
-    <section class="about section" id="about">
-      <p class="eyebrow">INTRODUCING CHINNU</p>
-      <h2>More than an assistant.<br>
-        <span>Your digital companion.</span>
-      </h2>
-      <p class="section-description">
-        CHINNU is your personal AI assistant project inspired by
-        futuristic technology, intelligent conversations and voice control.
-      </p>
-    </section>
-
-    <section class="features section" id="features">
-      <p class="eyebrow">CAPABILITIES</p>
-      <h2>Built for a smarter future</h2>
-
-      <div class="feature-grid">
-        <article class="feature-card">
-          <div class="feature-icon">◉</div>
-          <h3>Voice Interaction</h3>
-          <p>Speak naturally and interact with your assistant.</p>
-        </article>
-
-        <article class="feature-card">
-          <div class="feature-icon">✦</div>
-          <h3>Personal Assistant</h3>
-          <p>A personalized experience that addresses you as Sir.</p>
-        </article>
-
-        <article class="feature-card">
-          <div class="feature-icon">⌘</div>
-          <h3>Smart Interface</h3>
-          <p>A futuristic interface for mobile and desktop.</p>
-        </article>
-
-        <article class="feature-card">
-          <div class="feature-icon">◈</div>
-          <h3>Future Ready</h3>
-          <p>A foundation for future AI integrations.</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="voice-section section" id="voice">
-      <p class="eyebrow">INTERACTIVE EXPERIENCE</p>
-      <h2>Talk to <span>CHINNU</span></h2>
-      <p class="section-description">
-        Your personal assistant is ready, Sir.
-      </p>
-
-      <div class="assistant-panel">
-
-        <div class="mini-core">
-          <div class="mini-core-inner">C</div>
-        </div>
-
-        <div class="assistant-status" id="status">
-          CHINNU IS READY
-        </div>
+        <p class="core-name">CHINNU CORE</p>
+        <p id="status" class="status">READY FOR YOUR COMMAND, SIR</p>
 
         <div class="conversation">
-          <p class="message bot-message" id="reply">
-            Greetings, Sir. I am CHINNU. How may I assist you?
+          <p id="reply" class="reply">
+            Greetings, Sir. I am CHINNU. Tap my core and speak to me.
           </p>
-
-          <p class="message user-message" id="heard">
-            Your message will appear here.
-          </p>
+          <p id="heard" class="heard">Your voice message will appear here.</p>
         </div>
 
-        <div class="voice-controls">
-          <button id="micButton" class="mic-button" type="button">
-            🎙
-          </button>
-
-          <button id="stopButton" class="stop-button" type="button">
-            Stop Voice
-          </button>
+        <div class="text-entry">
+          <input id="textInput" type="text"
+            placeholder="Or type your command here..." autocomplete="off">
+          <button id="sendButton" type="button">SEND</button>
         </div>
 
-        <p class="voice-hint" id="voiceHint">
-          Tap microphone to speak.
+        <button id="stopButton" class="stop-button" type="button">
+          STOP VOICE
+        </button>
+        <p id="hint" class="hint">
+          Microphone permission is required for voice interaction.
         </p>
+      </div>
+    </section>
 
-        <div class="text-controls">
-          <input
-            id="textInput"
-            type="text"
-            placeholder="Type a message to CHINNU..."
-          >
-          <button id="sendButton" type="button">Send</button>
-        </div>
+    <section id="about" class="section">
+      <p class="eyebrow">MEET YOUR ASSISTANT</p>
+      <h2>More than technology.<br><span>Your digital companion.</span></h2>
+      <p>CHINNU is a personal assistant project built with a vision
+        for natural voice interaction and intelligent assistance.</p>
+    </section>
 
+    <section id="features" class="section features">
+      <p class="eyebrow">CAPABILITIES</p>
+      <h2>Designed for the future</h2>
+      <div class="feature-grid">
+        <article class="feature-card">
+          <b>◉</b><h3>Voice Interface</h3>
+          <p>Speak to CHINNU through the central AI core.</p>
+        </article>
+        <article class="feature-card">
+          <b>✦</b><h3>Personal Assistant</h3>
+          <p>A personal experience that addresses you as Sir.</p>
+        </article>
+        <article class="feature-card">
+          <b>◈</b><h3>Future AI</h3>
+          <p>A foundation for connecting a real AI service.</p>
+        </article>
       </div>
     </section>
   </main>
 
   <footer>
-    <a class="brand" href="#home">
-      CHINNU <span class="brand-ai">AI</span>
-    </a>
-    <p>Your digital companion. Your personal assistant.</p>
-    <p class="copyright">
-      © <span id="year"></span> CHINNU AI. All rights reserved.
-    </p>
+    <div class="brand">CHINNU <span>AI</span></div>
+    <p>Your world. Your intelligence. Your assistant.</p>
+    <small>© <span id="year"></span> CHINNU AI</small>
   </footer>
 
-  <script src="script.js" defer></script>
+  <script src="script.js?v=3" defer></script>
 </body>
 </html>
