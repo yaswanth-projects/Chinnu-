@@ -1,8 +1,9 @@
 
-// ======================================
+// ==========================================
 // CHINNU AI - CENTRAL VOICE CORE
-// Personal assistant | Calls user Sir
-// ======================================
+// Bilingual Personal Assistant
+// Telugu + English | Cinema Knowledge
+// ==========================================
 
 const assistant = document.querySelector(".assistant");
 const coreButton = document.getElementById("coreButton");
@@ -13,46 +14,82 @@ const hint = document.getElementById("hint");
 const textInput = document.getElementById("textInput");
 const sendButton = document.getElementById("sendButton");
 const stopButton = document.getElementById("stopButton");
+const languageSelect = document.getElementById("languageSelect");
 
 document.getElementById("year").textContent =
   new Date().getFullYear();
 
 const SpeechRecognition =
-  window.SpeechRecognition || window.webkitSpeechRecognition;
+  window.SpeechRecognition ||
+  window.webkitSpeechRecognition;
 
 let recognition = null;
 let isListening = false;
+let selectedLanguage = languageSelect?.value || "en-IN";
+
+// ==========================================
+// LANGUAGE DETECTION
+// ==========================================
+
+function isTelugu(text) {
+  return /[\u0C00-\u0C7F]/.test(text);
+}
+
+function getLanguage(text) {
+  return isTelugu(text) ? "te-IN" : "en-IN";
+}
+
+// ==========================================
+// ASSISTANT MODE
+// ==========================================
 
 function setMode(mode, message) {
-  assistant.classList.remove("listening", "thinking", "speaking");
+  assistant.classList.remove(
+    "listening",
+    "thinking",
+    "speaking"
+  );
 
   if (mode) assistant.classList.add(mode);
   if (message) statusText.textContent = message;
 }
 
-function speak(message) {
+// ==========================================
+// VOICE OUTPUT
+// ==========================================
+
+function speak(message, language = "en-IN") {
+
   if (!("speechSynthesis" in window)) {
     setMode("", "CHINNU IS READY");
-    hint.textContent = "Speech output is not supported in this browser.";
+    hint.textContent =
+      "Speech output is not supported in this browser.";
     return;
   }
 
   window.speechSynthesis.cancel();
 
-  const utterance = new SpeechSynthesisUtterance(message);
-  utterance.lang = "en-IN";
+  const utterance =
+    new SpeechSynthesisUtterance(message);
+
+  utterance.lang = language;
   utterance.rate = 0.88;
   utterance.pitch = 0.75;
   utterance.volume = 1;
 
   const voices = window.speechSynthesis.getVoices();
 
-  const selectedVoice =
-    voices.find(v => /en-IN/i.test(v.lang)) ||
-    voices.find(v => /en-GB/i.test(v.lang)) ||
-    voices.find(v => /en-US/i.test(v.lang));
+  const selectedVoice = voices.find(v =>
+    v.lang.toLowerCase() === language.toLowerCase()
+  ) || voices.find(v =>
+    v.lang.toLowerCase().startsWith(
+      language.split("-")[0].toLowerCase()
+    )
+  );
 
-  if (selectedVoice) utterance.voice = selectedVoice;
+  if (selectedVoice) {
+    utterance.voice = selectedVoice;
+  }
 
   utterance.onstart = () => {
     setMode("speaking", "CHINNU IS SPEAKING");
@@ -69,24 +106,26 @@ function speak(message) {
   window.speechSynthesis.speak(utterance);
 }
 
-
-// ======================================
-// CHINNU AI - TELUGU CINEMA KNOWLEDGE BASE
-// ======================================
+// ==========================================
+// TELUGU CINEMA KNOWLEDGE DATABASE
+// ==========================================
 
 const cinemaKnowledge = {
 
   chiranjeevi: {
+
     name: "Chiranjeevi",
     title: "Megastar",
     birth: "22 August 1955",
     profession: "Actor, producer and philanthropist",
-    debut: "Pranam Khareedu, released in 1978",
+    debut: "Pranam Khareedu (1978)",
+
     awards: [
-      "Padma Bhushan - 2006",
-      "Indian Film Personality of the Year - 2022",
-      "Padma Vibhushan - 2024"
+      "Padma Bhushan (2006)",
+      "Indian Film Personality of the Year (2022)",
+      "Padma Vibhushan (2024)"
     ],
+
     famousMovies: [
       "Khaidi",
       "Pasivadi Pranam",
@@ -104,21 +143,26 @@ const cinemaKnowledge = {
       "Sye Raa Narasimha Reddy",
       "Waltair Veerayya"
     ],
+
     family:
-      "His brothers include actor Pawan Kalyan and actor-producer Nagendra Babu. His son is actor Ram Charan.",
+      "Chiranjeevi's brothers are Nagendra Babu and Pawan Kalyan. His son is actor Ram Charan.",
+
     achievements:
-      "He is celebrated for his acting, dance, comedy and action performances. He established the Chiranjeevi Charitable Trust in 1998."
+      "Chiranjeevi is celebrated for his acting, dance, comedy and action performances. He established the Chiranjeevi Charitable Trust in 1998."
   },
 
   pawan: {
+
     name: "Pawan Kalyan",
     title: "Power Star",
     birth: "2 September 1971",
     profession: "Actor, filmmaker and politician",
-    debut: "Akkada Ammayi Ikkada Abbayi, released in 1996",
+    debut: "Akkada Ammayi Ikkada Abbayi (1996)",
+
     awards: [
-      "Filmfare Award South recognition for Gabbar Singh"
+      "Filmfare Award for Best Actor - Telugu for Gabbar Singh (2013)"
     ],
+
     famousMovies: [
       "Akkada Ammayi Ikkada Abbayi",
       "Tholi Prema",
@@ -135,32 +179,39 @@ const cinemaKnowledge = {
       "Bro",
       "Hari Hara Veera Mallu"
     ],
+
     family:
-      "He is the younger brother of Megastar Chiranjeevi and actor-producer Nagendra Babu.",
+      "Pawan Kalyan is the younger brother of Chiranjeevi and Nagendra Babu.",
+
     achievements:
-      "He is known for his martial arts background, screen presence, action performances and work in public life.",
+      "Pawan Kalyan is known for his screen presence, action performances and martial arts background.",
+
     politics:
-      "He founded the Jana Sena Party in 2014 and serves as Deputy Chief Minister of Andhra Pradesh."
+      "Pawan Kalyan founded the Jana Sena Party in 2014 and became Deputy Chief Minister of Andhra Pradesh in 2024."
   },
 
   industry: {
+
     name: "Telugu Cinema",
     otherName: "Tollywood",
     headquarters: "Hyderabad, Telangana",
+
     history:
-      "Telugu cinema began its sound-film era with Bhakta Prahlada in 1931.",
+      "Telugu cinema entered the sound-film era with Bhakta Prahlada in 1931.",
+
     famousFilms: [
+      "Mayabazar",
+      "Pokiri",
+      "Magadheera",
+      "Eega",
       "Baahubali",
       "RRR",
       "Pushpa",
-      "Magadheera",
-      "Eega",
       "Arundhati",
       "Mahanati",
-      "Pokiri",
-      "Athadu",
-      "Mayabazar"
+      "Athadu"
     ],
+
     famousDirectors: [
       "S. S. Rajamouli",
       "Trivikram Srinivas",
@@ -173,6 +224,7 @@ const cinemaKnowledge = {
       "K. Raghavendra Rao",
       "K. Viswanath"
     ],
+
     famousActors: [
       "N. T. Rama Rao",
       "Akkineni Nageswara Rao",
@@ -189,6 +241,7 @@ const cinemaKnowledge = {
       "Nani",
       "Vijay Deverakonda"
     ],
+
     famousActresses: [
       "Savitri",
       "Anushka Shetty",
@@ -200,6 +253,7 @@ const cinemaKnowledge = {
       "Keerthy Suresh",
       "Sreeleela"
     ],
+
     musicDirectors: [
       "Ilaiyaraaja",
       "M. M. Keeravani",
@@ -211,175 +265,287 @@ const cinemaKnowledge = {
   }
 };
 
-
-// ======================================
-// CINEMA QUESTION ANSWER ENGINE
-// ======================================
+// ==========================================
+// QUESTION ANSWER ENGINE
+// ==========================================
 
 function getResponse(input) {
 
   const text = input.toLowerCase().trim();
+  const telugu = isTelugu(input);
 
   const has = (...words) =>
     words.some(word => text.includes(word));
 
   const list = items => items.join(", ");
 
-  // Chiranjeevi questions
-  if (has("chiranjeevi", "megastar")) {
+  // GREETINGS
+
+  if (/^(hi|hello|hey|good morning|good evening)\b/i.test(text)
+      || has("నమస్కారం", "హాయ్", "శుభోదయం")) {
+
+    return telugu
+      ? "నమస్కారం సర్! నేను చిన్ని. మీకు ఎలా సహాయం చేయగలను?"
+      : "Greetings, Sir. CHINNU systems are online. How may I assist you?";
+  }
+
+  // ASSISTANT IDENTITY
+
+  if (has("your name", "who are you", "నీ పేరు", "నువ్వు ఎవరు")) {
+
+    return telugu
+      ? "నేను చిన్ని, మీ వ్యక్తిగత డిజిటల్ అసిస్టెంట్ సర్."
+      : "I am CHINNU, your personal digital assistant, Sir.";
+  }
+
+  // TIME
+
+  if (has("time", "సమయం", "టైమ్")) {
+
+    return telugu
+      ? "ప్రస్తుత సమయం " +
+        new Date().toLocaleTimeString("te-IN") + " సర్."
+      : "The current time is " +
+        new Date().toLocaleTimeString("en-IN") + ", Sir.";
+  }
+
+  // DATE
+
+  if (has("date", "today", "తేదీ", "ఈరోజు")) {
+
+    return telugu
+      ? "ఈరోజు తేదీ " +
+        new Date().toLocaleDateString("te-IN") + " సర్."
+      : "Today's date is " +
+        new Date().toLocaleDateString("en-IN", {
+          day: "numeric",
+          month: "long",
+          year: "numeric"
+        }) + ", Sir.";
+  }
+
+  // CHIRANJEEVI
+
+  if (has("chiranjeevi", "megastar", "చిరంజీవి", "మెగాస్టార్")) {
 
     const c = cinemaKnowledge.chiranjeevi;
 
-    if (has("movie", "film", "filmography", "cinema")) {
-      return `${c.name}, ${c.title}. Some famous films are: ${list(c.famousMovies)}.`;
+    if (has("movie", "movies", "film", "సినిమా", "సినిమాలు")) {
+      return telugu
+        ? `చిరంజీవి గారి ప్రసిద్ధ సినిమాలు: ${list(c.famousMovies)}.`
+        : `Chiranjeevi's famous movies include: ${list(c.famousMovies)}.`;
     }
 
-    if (has("award", "achievement")) {
-      return `${c.name} received ${list(c.awards)}. ${c.achievements}`;
+    if (has("award", "అవార్డు", "అవార్డులు")) {
+      return telugu
+        ? `చిరంజీవి గారు అందుకున్న అవార్డులు: ${list(c.awards)}.`
+        : `Chiranjeevi's awards include: ${list(c.awards)}.`;
     }
 
-    if (has("family", "brother", "son", "relation")) {
-      return c.family;
+    if (has("family", "brother", "son", "కుటుంబం", "అన్న", "తమ్ముడు", "కొడుకు")) {
+      return telugu
+        ? "చిరంజీవి గారి సోదరులు నాగేంద్రబాబు, పవన్ కళ్యాణ్. ఆయన కుమారుడు రామ్ చరణ్."
+        : c.family;
     }
 
-    if (has("debut", "first movie", "first film")) {
-      return `${c.name}'s acting career began in 1978. His first released film was Pranam Khareedu.`;
+    if (has("birth", "birthday", "born", "పుట్టినరోజు", "ఎప్పుడు పుట్టారు")) {
+      return telugu
+        ? `చిరంజీవి గారు ${c.birth} తేదీన జన్మించారు.`
+        : `Chiranjeevi was born on ${c.birth}.`;
     }
 
-    if (has("age", "born", "birthday", "birth")) {
-      return `${c.name} was born on ${c.birth}.`;
+    if (has("debut", "first movie", "మొదటి సినిమా", "తొలి సినిమా")) {
+      return telugu
+        ? "చిరంజీవి గారి తొలి విడుదలైన సినిమా ప్రాణం ఖరీదు. ఇది 1978లో విడుదలైంది."
+        : `His debut film was ${c.debut}.`;
     }
 
-    return `${c.name}, popularly known as ${c.title}, is a legendary Telugu actor. ${c.achievements} Some famous films include ${list(c.famousMovies)}.`;
+    return telugu
+      ? `మెగాస్టార్ చిరంజీవి గారు ప్రముఖ తెలుగు నటుడు. ${c.achievements}`
+      : `${c.name}, popularly known as ${c.title}, is a legendary Telugu actor. ${c.achievements}`;
   }
 
-  // Pawan Kalyan questions
-  if (has("pawan", "power star", "pawankalyan")) {
+  // PAWAN KALYAN
+
+  if (has("pawan", "power star", "pawankalyan", "పవన్", "పవన్ కళ్యాణ్", "పవర్ స్టార్")) {
 
     const p = cinemaKnowledge.pawan;
 
-    if (has("movie", "film", "filmography", "cinema")) {
-      return `Some famous Pawan Kalyan films are: ${list(p.famousMovies)}.`;
+    if (has("movie", "movies", "film", "సినిమా", "సినిమాలు")) {
+      return telugu
+        ? `పవన్ కళ్యాణ్ గారి ప్రసిద్ధ సినిమాలు: ${list(p.famousMovies)}.`
+        : `Pawan Kalyan's famous movies include: ${list(p.famousMovies)}.`;
     }
 
-    if (has("award", "achievement")) {
-      return `${p.achievements} ${list(p.awards)}.`;
+    if (has("politic", "party", "janasena", "రాజకీయాలు", "జనసేన", "మంత్రి")) {
+      return telugu
+        ? "పవన్ కళ్యాణ్ గారు 2014లో జనసేన పార్టీని స్థాపించారు. ఆయన 2024లో ఆంధ్రప్రదేశ్ ఉప ముఖ్యమంత్రిగా బాధ్యతలు చేపట్టారు."
+        : p.politics;
     }
 
-    if (has("family", "brother", "relation")) {
-      return p.family;
+    if (has("family", "brother", "కుటుంబం", "అన్న", "సోదరుడు")) {
+      return telugu
+        ? "పవన్ కళ్యాణ్ గారు చిరంజీవి మరియు నాగేంద్రబాబుల తమ్ముడు."
+        : p.family;
     }
 
-    if (has("politic", "party", "janasena", "minister")) {
-      return p.politics;
+    if (has("award", "అవార్డు", "అవార్డులు")) {
+      return telugu
+        ? `పవన్ కళ్యాణ్ గారు అందుకున్న అవార్డు: ${list(p.awards)}.`
+        : `Pawan Kalyan's award: ${list(p.awards)}.`;
     }
 
-    if (has("debut", "first movie", "first film")) {
-      return `${p.name}'s first released film was ${p.debut}.`;
+    if (has("birth", "birthday", "born", "పుట్టినరోజు")) {
+      return telugu
+        ? `పవన్ కళ్యాణ్ గారు ${p.birth} తేదీన జన్మించారు.`
+        : `Pawan Kalyan was born on ${p.birth}.`;
     }
 
-    if (has("age", "born", "birthday", "birth")) {
-      return `${p.name} was born on ${p.birth}.`;
+    if (has("debut", "first movie", "మొదటి సినిమా", "తొలి సినిమా")) {
+      return telugu
+        ? "పవన్ కళ్యాణ్ గారి తొలి సినిమా అక్కడ అమ్మాయి ఇక్కడ అబ్బాయి. ఇది 1996లో విడుదలైంది."
+        : `His debut film was ${p.debut}.`;
     }
 
-    return `${p.name}, popularly known as ${p.title}, is a Telugu actor and public figure. ${p.achievements} ${p.politics}`;
+    return telugu
+      ? `పవర్ స్టార్ పవన్ కళ్యాణ్ గారు ప్రముఖ నటుడు మరియు రాజకీయ నాయకుడు. ${p.achievements}`
+      : `${p.name}, popularly known as ${p.title}, is a Telugu actor and politician. ${p.achievements}`;
   }
 
-  // Telugu film industry
-  if (has("tollywood", "telugu cinema", "film industry", "movie industry")) {
+  // TELUGU CINEMA
+
+  if (has("tollywood", "telugu cinema", "film industry", "movie industry", "టాలీవుడ్", "తెలుగు సినిమా", "సినిమా ఇండస్ట్రీ")) {
 
     const t = cinemaKnowledge.industry;
 
-    if (has("director")) {
-      return `Famous Telugu film directors include ${list(t.famousDirectors)}.`;
+    if (has("director", "దర్శకుడు", "దర్శకులు")) {
+      return telugu
+        ? `ప్రముఖ తెలుగు దర్శకులు: ${list(t.famousDirectors)}.`
+        : `Famous Telugu directors: ${list(t.famousDirectors)}.`;
     }
 
-    if (has("actress", "heroine")) {
-      return `Popular Telugu actresses include ${list(t.famousActresses)}.`;
+    if (has("actress", "heroine", "హీరోయిన్లు", "నటీమణులు")) {
+      return telugu
+        ? `ప్రముఖ తెలుగు నటీమణులు: ${list(t.famousActresses)}.`
+        : `Popular Telugu actresses: ${list(t.famousActresses)}.`;
     }
 
-    if (has("actor", "hero")) {
-      return `Famous Telugu actors include ${list(t.famousActors)}.`;
+    if (has("actor", "hero", "నటులు", "హీరోలు")) {
+      return telugu
+        ? `ప్రముఖ తెలుగు నటులు: ${list(t.famousActors)}.`
+        : `Famous Telugu actors: ${list(t.famousActors)}.`;
     }
 
-    if (has("music", "composer", "music director")) {
-      return `Famous music directors include ${list(t.musicDirectors)}.`;
+    if (has("music", "composer", "సంగీతం", "మ్యూజిక్")) {
+      return telugu
+        ? `ప్రముఖ సంగీత దర్శకులు: ${list(t.musicDirectors)}.`
+        : `Famous music directors: ${list(t.musicDirectors)}.`;
     }
 
-    if (has("history", "started", "beginning")) {
-      return t.history;
+    if (has("history", "started", "చరిత్ర", "ఎప్పుడు ప్రారంభం")) {
+      return telugu
+        ? "తెలుగు సినిమా చరిత్రలో 1931లో భక్త ప్రహ్లాద తొలి తెలుగు టాకీ చిత్రంగా నిలిచింది."
+        : t.history;
     }
 
-    if (has("movie", "film", "blockbuster")) {
-      return `Some famous Telugu films are ${list(t.famousFilms)}.`;
+    if (has("movie", "movies", "film", "సినిమాలు", "సినిమా")) {
+      return telugu
+        ? `ప్రముఖ తెలుగు సినిమాలు: ${list(t.famousFilms)}.`
+        : `Famous Telugu films: ${list(t.famousFilms)}.`;
     }
 
-    return `Tollywood is the Telugu film industry. Its major production hub is ${t.headquarters}. ${t.history}`;
+    return telugu
+      ? "టాలీవుడ్ అనేది తెలుగు సినిమా పరిశ్రమ. హైదరాబాద్ దీని ప్రధాన కేంద్రం."
+      : `Tollywood is the Telugu film industry. Its major production hub is ${t.headquarters}.`;
   }
 
-  // Shared family question
-  if (has("relationship", "related", "real brothers")) {
-    return "Chiranjeevi and Pawan Kalyan are brothers. Nagendra Babu is also their brother.";
+  // FAMILY RELATIONSHIP
+
+  if (has("relationship", "real brothers", "సోదరులు", "అన్నదమ్ములు")) {
+    return telugu
+      ? "చిరంజీవి, నాగేంద్రబాబు, పవన్ కళ్యాణ్ ముగ్గురూ సోదరులు."
+      : "Chiranjeevi, Nagendra Babu and Pawan Kalyan are brothers.";
   }
 
-  return "Sir, I do not have that cinema information in my current knowledge base. Connect an AI knowledge service to answer a wider range of cinema questions.";
+  // THANKS
+
+  if (has("thank", "ధన్యవాదాలు", "థాంక్స్")) {
+    return telugu
+      ? "మీకు స్వాగతం సర్. మీ సేవలో ఎల్లప్పుడూ ఉంటాను."
+      : "You're welcome, Sir. Always at your service.";
+  }
+
+  // CREATOR
+
+  if (has("who made you", "creator", "నిన్ను ఎవరు తయారు చేశారు")) {
+    return telugu
+      ? "నేను మీ CHINNU AI అసిస్టెంట్ ప్రాజెక్ట్ సర్."
+      : "I am the CHINNU assistant project, created for you, Sir.";
+  }
+
+  // GOOGLE
+
+  if (has("open google", "గూగుల్ తెరువు")) {
+    window.open("https://www.google.com/", "_blank", "noopener");
+    return telugu ? "గూగుల్ తెరుస్తున్నాను సర్." : "Opening Google, Sir.";
+  }
+
+  // YOUTUBE
+
+  if (has("open youtube", "యూట్యూబ్ తెరువు")) {
+    window.open("https://www.youtube.com/", "_blank", "noopener");
+    return telugu ? "యూట్యూబ్ తెరుస్తున్నాను సర్." : "Opening YouTube, Sir.";
+  }
+
+  // HELP
+
+  if (has("help", "సహాయం")) {
+    return telugu
+      ? "సర్, చిరంజీవి, పవన్ కళ్యాణ్, తెలుగు సినిమా, నటులు, దర్శకులు మరియు సినిమాల గురించి అడగండి."
+      : "Certainly, Sir. Ask me about Chiranjeevi, Pawan Kalyan, Telugu cinema, actors, directors and movies.";
+  }
+
+  // DEFAULT RESPONSE
+
+  return telugu
+    ? "క్షమించండి సర్. ఈ సమాచారం నా ప్రస్తుత డేటాబేస్‌లో లేదు. మరిన్ని సమాధానాల కోసం AI సేవను కనెక్ట్ చేయాలి."
+    : "Sorry Sir. I don't have that information in my current database. Connect an AI service for more intelligent answers.";
 }
 
+// ==========================================
+// PROCESS USER MESSAGE
+// ==========================================
 
-  if (text.includes("time")) {
-    return "The current time is " +
-      new Date().toLocaleTimeString("en-IN") + ", Sir.";
-  }
-
-  if (text.includes("date") || text.includes("today")) {
-    return "Today's date is " +
-      new Date().toLocaleDateString("en-IN", {
-        day: "numeric",
-        month: "long",
-        year: "numeric"
-      }) + ", Sir.";
-  }
-
-  if (text.includes("thank")) {
-    return "You're welcome, Sir. Always at your service.";
-  }
-
-  if (text.includes("who made you") || text.includes("creator")) {
-    return "I am the CHINNU assistant project, created for you, Sir.";
-  }
-
-  if (text.includes("open youtube")) {
-    window.open("https://www.youtube.com/", "_blank", "noopener");
-    return "Opening YouTube, Sir.";
-  }
-
-  if (text.includes("open google")) {
-    window.open("https://www.google.com/", "_blank", "noopener");
-    return "Opening Google, Sir.";
-  }
-
-  
 function processMessage(message) {
+
   if (!message || !message.trim()) return;
 
   const cleanMessage = message.trim();
 
   heard.textContent = "YOU: " + cleanMessage;
+
   setMode("thinking", "PROCESSING YOUR COMMAND");
 
   const response = getResponse(cleanMessage);
 
   reply.textContent = response;
 
+  const responseLanguage = getLanguage(response);
+
   setTimeout(() => {
-    speak(response);
+    speak(response, responseLanguage);
   }, 350);
 }
 
+// ==========================================
+// START VOICE RECOGNITION
+// ==========================================
+
 function startListening() {
+
   if (!recognition) {
     hint.textContent =
-      "Voice recognition is unavailable in this browser. Please use the text box.";
+      "Voice recognition is unavailable. Use the text box.";
     return;
   }
 
@@ -388,22 +554,26 @@ function startListening() {
     return;
   }
 
-  if ("speechSynthesis" in window) {
-    window.speechSynthesis.cancel();
-  }
+  window.speechSynthesis?.cancel();
 
   try {
+    recognition.lang = selectedLanguage;
     recognition.start();
   } catch (error) {
     hint.textContent =
-      "Could not start microphone. Please try again.";
+      "Could not start microphone. Try again.";
   }
 }
 
-// Set up speech recognition
+// ==========================================
+// SPEECH RECOGNITION SETUP
+// ==========================================
+
 if (SpeechRecognition) {
+
   recognition = new SpeechRecognition();
-  recognition.lang = "en-IN";
+
+  recognition.lang = selectedLanguage;
   recognition.continuous = false;
   recognition.interimResults = false;
   recognition.maxAlternatives = 1;
@@ -411,49 +581,88 @@ if (SpeechRecognition) {
   recognition.onstart = () => {
     isListening = true;
     setMode("listening", "LISTENING TO SIR...");
-    hint.textContent = "I am listening. Speak now, Sir.";
+    hint.textContent =
+      selectedLanguage === "te-IN"
+        ? "నేను వింటున్నాను సర్. మాట్లాడండి."
+        : "I am listening. Speak now, Sir.";
   };
 
   recognition.onresult = (event) => {
-    const transcript = event.results[0][0].transcript;
+
+    const transcript =
+      event.results[0][0].transcript;
+
     processMessage(transcript);
   };
 
   recognition.onerror = (event) => {
     hint.textContent =
       "Microphone issue: " + event.error +
-      ". Check browser microphone permission.";
+      ". Check microphone permission.";
   };
 
   recognition.onend = () => {
+
     isListening = false;
 
     if (assistant.classList.contains("listening")) {
       setMode("", "READY FOR YOUR COMMAND, SIR");
     }
   };
+
 } else {
+
   hint.textContent =
-    "This browser does not support speech recognition. Text chat is available.";
+    "This browser does not support voice recognition. Text chat is available.";
 }
 
-// Tap the central C core to talk
+// ==========================================
+// LANGUAGE SELECTOR
+// ==========================================
+
+if (languageSelect) {
+
+  languageSelect.addEventListener("change", () => {
+
+    selectedLanguage = languageSelect.value;
+
+    if (recognition && isListening) {
+      recognition.stop();
+    }
+
+    hint.textContent =
+      selectedLanguage === "te-IN"
+        ? "తెలుగు వాయిస్ ఎంపిక చేయబడింది."
+        : "English voice selected.";
+  });
+}
+
+// ==========================================
+// BUTTON EVENTS
+// ==========================================
+
 coreButton.addEventListener("click", startListening);
 
-// Send typed commands
+// SEND TEXT COMMAND
+
 sendButton.addEventListener("click", () => {
+
   processMessage(textInput.value);
+
   textInput.value = "";
 });
 
-textInput.addEventListener("keydown", (event) => {
+textInput.addEventListener("keydown", event => {
+
   if (event.key === "Enter") {
     sendButton.click();
   }
 });
 
-// Stop listening and speaking
+// STOP VOICE
+
 stopButton.addEventListener("click", () => {
+
   if (recognition && isListening) {
     recognition.stop();
   }
@@ -463,11 +672,16 @@ stopButton.addEventListener("click", () => {
   }
 
   isListening = false;
+
   setMode("", "READY FOR YOUR COMMAND, SIR");
+
   hint.textContent = "Voice stopped, Sir.";
 });
 
-// Initial greeting without automatic audio
+// ==========================================
+// INITIAL GREETING
+// ==========================================
+
 reply.textContent =
   "Greetings, Sir. I am CHINNU. Tap my central core to speak with me.";
 
